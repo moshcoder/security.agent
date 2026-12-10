@@ -239,7 +239,7 @@ export const DESKTOP_TOOLS = [
 ] as const
 
 /** What the person runs on the desktop, filled in for this desktop. */
-export function setupScript(d: { port: number; brokerPort: number }, sshHost: string, sshUser = 'secagent-tunnel'): string {
+export function setupScript(d: { port: number; brokerPort: number }, sshHost: string, sshUser = 'secagent-tunnel', sshPort = 2202): string {
   return `# 1. The W3BS desktop layer, with MCP over HTTP on the desktop's own loopback
 curl -fsSL https://w3bs.org/desktop/install.sh | sh
 w3bs desktop agents add security-agent --preset broad
@@ -258,7 +258,7 @@ Description=security.agent tunnel (desktop broker <-> ${sshHost})
 After=network-online.target
 
 [Service]
-ExecStart=/usr/bin/ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new -i %h/.ssh/security-agent-tunnel -R localhost:${d.port}:127.0.0.1:${d.brokerPort} ${sshUser}@${sshHost}
+ExecStart=/usr/bin/ssh -N -T -p ${sshPort} -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new -i %h/.ssh/security-agent-tunnel -R localhost:${d.port}:127.0.0.1:${d.brokerPort} ${sshUser}@${sshHost}
 Restart=always
 RestartSec=10
 
